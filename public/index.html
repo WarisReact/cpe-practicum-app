@@ -13,24 +13,30 @@
       <input type="text" id="taskInput" class="form-control" placeholder="พิมพ์ชื่องานที่ต้องการเพิ่ม...">
       <button class="btn btn-primary" onclick="addTask()">เพิ่มงาน</button>
     </div>
+    <div id="statsBar" class="alert alert-secondary text-center mb-3"></div>
     <ul id="taskList" class="list-group"></ul>
   </div>
 
   <script>
     async function loadTasks() {
-      const res = await fetch('/api/tasks');
-      const tasks = await res.json();
-      const list = document.getElementById('taskList');
-      list.innerHTML = tasks.map(t => `
+    const res = await fetch('/api/tasks');
+    const tasks = await res.json();
+    const list = document.getElementById('taskList');
+    list.innerHTML = tasks.map(t => `
         <li class="list-group-item d-flex justify-content-between align-items-center">
-          <span style="cursor:pointer; ${t.completed ? 'text-decoration: line-through; color:gray;' : ''}"
+        <span style="cursor:pointer; ${t.completed ? 'text-decoration: line-through; color:gray;' : ''}"
                 onclick="toggleTask(${t.id})">
             ${t.completed ? '✅' : '⬜'} ${t.title}
-          </span>
-          <button class="btn btn-sm btn-outline-danger" onclick="deleteTask(${t.id})">ลบ</button>
+        </span>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteTask(${t.id})">ลบ</button>
         </li>
-      `).join('');
-    }
+    `).join('');
+
+  const statsRes = await fetch('/api/tasks/stats');
+  const stats = await statsRes.json();
+  document.getElementById('statsBar').textContent =
+    `ทั้งหมด: ${stats.total} | เสร็จแล้ว: ${stats.completed_count ?? 0} | ค้างอยู่: ${stats.pending_count ?? 0}`;
+}
 
     async function addTask() {
       const input = document.getElementById('taskInput');
